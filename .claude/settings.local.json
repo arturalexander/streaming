@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(winget --version)",
+      "Bash(timeout 10 node index.js)",
+      "Bash(taskkill //F //IM node.exe)",
+      "Bash(node -e \"const p = require\\(''./node_modules/aedes/package.json''\\); console.log\\(''aedes:'', p.version\\); const p2 = require\\(''./node_modules/mqtt/package.json''\\); console.log\\(''mqtt:'', p2.version\\);\")",
+      "Bash(timeout 8 node index.js)",
+      "Bash(node -e \":*)",
+      "Bash(npm uninstall aedes)",
+      "Bash(npm install aedes@0.51.3)",
+      "WebFetch(domain:apifox.com)",
+      "WebFetch(domain:s.apifox.cn)",
+      "WebFetch(domain:docs.senseaeronautics.com)",
+      "WebFetch(domain:dev.to)",
+      "WebFetch(domain:fh.dji.com)",
+      "WebFetch(domain:deepwiki.com)",
+      "WebFetch(domain:developer.dji.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(ls \"C:/Users/Artur/Downloads/DJI/finca-galisancho-backend/.env\"*)",
+      "Bash(npm install uuid)",
+      "Bash(curl -sL \"https://api.github.com/repos/dji-sdk/Cloud-API-Doc/git/trees/master?recursive=1\")"
+    ]
+  }
+}

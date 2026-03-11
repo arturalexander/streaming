@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finca Galisancho — DJI Matrice 4TD</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ====== HEADER ====== -->
+  <header class="header">
+    <h1>Finca <span>Galisancho</span></h1>
+    <div class="header-status">
+      <span class="status-label">
+        <span id="status-mqtt" class="status-dot offline"></span> MQTT
+      </span>
+      <span class="status-label">
+        <span id="status-stream" class="status-dot offline"></span> Stream
+      </span>
+    </div>
+  </header>
+
+  <!-- ====== DASHBOARD ====== -->
+  <div class="dashboard">
+
+    <!-- ====== VIDEO PANEL ====== -->
+    <div class="video-panel">
+      <video id="videoPlayer" muted autoplay playsinline></video>
+
+      <div id="videoPlaceholder" class="video-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9A2.25 2.25 0 0013.5 5.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/>
+        </svg>
+        <p>Inicia un stream para ver el video del dron</p>
+      </div>
+
+      <!-- Overlay -->
+      <div class="video-overlay">
+        <span class="video-label">DJI Matrice 4TD</span>
+        <span id="videoBadge" class="video-badge">LIVE</span>
+      </div>
+
+      <!-- Controls sobre el video -->
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button class="btn btn-sm btn-secondary lens-btn active" data-type="wide" onclick="changeLens('wide')">Wide</button>
+          <button class="btn btn-sm btn-secondary lens-btn" data-type="zoom" onclick="changeLens('zoom')">Zoom</button>
+          <button class="btn btn-sm btn-secondary lens-btn" data-type="ir" onclick="changeLens('ir')">Thermal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== SIDEBAR ====== -->
+    <div class="sidebar">
+
+      <!-- Stream Controls -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Stream</h2>
+        </div>
+        <div class="card-body">
+          <div class="stream-controls">
+            <div class="control-row">
+              <label>Dock</label>
+              <select id="dockSelect" onchange="onDockSelected(this.value)">
+                <option value="">Cargando docks...</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label>Camara</label>
+              <select id="cameraSelect">
+                <option value="wide">Wide (Gran angular)</option>
+                <option value="zoom">Zoom</option>
+                <option value="thermal">Thermal (IR)</option>
+                <option value="telemeter">Telemeter (Laser)</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label>Calidad</label>
+              <select id="qualitySelect" onchange="changeQuality()">
+                <option value="0">Auto</option>
+                <option value="1">Smooth (540p)</option>
+                <option value="2">SD (720p)</option>
+                <option value="3">HD (720p+)</option>
+                <option value="4">Ultra HD (1080p)</option>
+              </select>
+            </div>
+            <div class="control-row" style="margin-top:4px">
+              <button id="btnStart" class="btn btn-primary" style="flex:1" onclick="startStream()" disabled>
+                Iniciar Stream
+              </button>
+              <button id="btnStop" class="btn btn-danger" style="flex:1; display:none" onclick="stopStream()">
+                Detener
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Telemetria -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Telemetria</h2>
+        </div>
+        <div class="card-body">
+          <div class="telemetry-grid">
+            <div class="telem-item">
+              <div class="telem-label">Altitud</div>
+              <div class="telem-value" id="telem-altitude">--<span class="telem-unit">m</span></div>
+            </div>
+            <div class="telem-item">
+              <div class="telem-label">Velocidad</div>
+              <div class="telem-value" id="telem-speed">--<span class="telem-unit">m/s</span></div>
+            </div>
+            <div class="telem-item">
+              <div class="telem-label">Distancia</div>
+              <div class="telem-value" id="telem-distance">--<span class="telem-unit">m</span></div>
+            </div>
+            <div class="telem-item">
+              <div class="telem-label">GPS</div>
+              <div class="telem-value" id="telem-satellites">--</div>
+            </div>
+            <div class="telem-item">
+              <div class="telem-label">Rumbo</div>
+              <div class="telem-value small" id="telem-heading">--<span class="telem-unit">deg</span></div>
+            </div>
+            <div class="telem-item">
+              <div class="telem-label">V. Vertical</div>
+              <div class="telem-value small" id="telem-vspeed">--<span class="telem-unit">m/s</span></div>
+            </div>
+          </div>
+          <!-- Bateria -->
+          <div style="margin-top:12px">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <span class="telem-label" style="margin:0">Bateria</span>
+              <span class="telem-value small" id="telem-battery">--<span class="telem-unit">%</span></span>
+            </div>
+            <div class="battery-bar">
+              <div id="batteryFill" class="battery-fill high" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mapa -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Posicion</h2>
+        </div>
+        <div class="card-body" style="padding:8px">
+          <div id="map"></div>
+        </div>
+      </div>
+
+      <!-- Log -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Log</h2>
+          <button class="btn btn-sm btn-secondary" onclick="loadDocks()">Refresh</button>
+        </div>
+        <div class="card-body" style="padding:8px 12px">
+          <div id="logPanel" class="log-panel"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ====== SCRIPTS ====== -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flv.js@1.6.2/dist/flv.min.js"></script>
+  <script src="/js/app.js"></script>
+
+</body>
+</html>

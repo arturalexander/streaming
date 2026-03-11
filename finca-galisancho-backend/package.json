@@ -1,0 +1,25 @@
+{
+  "name": "finca-galisancho-backend",
+  "version": "2.0.0",
+  "description": "DJI Cloud API Backend — Matrice 4TD + Dock 3 — MQTT Gateway, Live Stream, Telemetria",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "srs": "docker compose up srs -d",
+    "srs:stop": "docker compose down srs"
+  },
+  "dependencies": {
+    "aedes": "^0.51.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.0",
+    "express": "^4.21.0",
+    "firebase-admin": "^12.7.0",
+    "mqtt": "^5.10.0",
+    "node-media-server": "^2.7.0",
+    "uuid": "^9.0.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
